@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tu descuento | EIB</title>
+<link rel="icon" href="logo.png">
+<style>
+:root{--indigo:#41408f;--magenta:#b5338a;--red:#e30613;--grad:linear-gradient(135deg,#41408f,#b5338a 60%,#e30613);color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));background:linear-gradient(160deg,#eeeefa,#fbe9f1);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1f2040}
+.card{background:#fff;max-width:440px;width:100%;border-radius:24px;padding:26px 22px 28px;text-align:center;box-shadow:0 12px 36px rgba(65,64,143,.22)}
+.logo{width:130px;max-width:45%;height:auto;margin-bottom:8px}
+h1{font-size:1.45rem;line-height:1.2;margin:0 0 6px;color:var(--indigo)}
+p{margin:0 0 16px;color:#5b5d7a}
+.code{border:2px dashed var(--magenta);background:#fdf1f7;border-radius:16px;padding:14px;margin:0 0 14px}
+.code small{display:block;text-transform:uppercase;letter-spacing:.08em;color:#5b5d7a;font-size:.75rem}
+.code b{font-size:2.2rem;letter-spacing:.12em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.left{font-size:.95rem;margin-bottom:20px}
+.left b{color:var(--magenta);font-variant-numeric:tabular-nums}
+.btn{display:block;text-decoration:none;font-weight:700;font-size:1.02rem;padding:16px;border-radius:14px;margin-bottom:12px;color:#fff;background:var(--grad)}
+.btn.wa{background:#25d366;color:#053b1a}
+.hint{font-size:.85rem;margin:6px 0 0}
+.copy{margin-top:10px;border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:.9rem;background:#41408f;color:#fff;cursor:pointer}
+.end{display:none;font-weight:700;color:#5b5d7a}
+</style>
+</head>
+<body>
+<div class="card">
+  <img class="logo" src="logo.png" alt="Escuela Internacional de Baile">
+  <h1>¡Tu descuento está activo! 🎉</h1>
+  <p>Elige cómo quieres inscribirte:</p>
+  <div class="code"><small>Código</small><b>3HRS</b><br><button class="copy" id="copy" type="button">Copiar código</button></div>
+  <div class="left" id="left">Te quedan <b id="t">03:00:00</b></div>
+  <div id="opts">
+    <a class="btn" href="https://formulario-instructorado.vercel.app/">MODALIDAD VIRTUAL</a>
+    <a class="btn" href="https://instructorado-presencial.vercel.app/">MODALIDAD PRESENCIAL</a>
+    <a class="btn wa" href="https://wa.me/543425964690?text=Obtuve%20el%20descuento%20especial%203HRS">YA HABÍA LLENADO EL FORMULARIO</a>
+    <p class="hint">Escribe <b>3HRS</b> en el campo «Código de descuento» del formulario.</p>
+  </div>
+  <div class="end" id="end">Esta oferta ya terminó para ti.</div>
+</div>
+<script>
+var HORAS = 3;
+var KEY = "eib_deadline_v1"; // mismo valor que en index.html
+var deadline = null;
+try { deadline = parseInt(localStorage.getItem(KEY), 10) || null; } catch (e) {}
+if (!deadline) {
+  deadline = Date.now() + HORAS * 3600 * 1000;
+  try { localStorage.setItem(KEY, String(deadline)); } catch (e) {}
+}
+function pad(n){ return String(n).padStart(2, "0"); }
+function tick(){
+  var left = Math.max(0, deadline - Date.now());
+  var s = Math.floor(left / 1000);
+  document.getElementById("t").textContent = pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60);
+  if (left <= 0) {
+    ["opts","left"].forEach(function(id){ document.getElementById(id).style.display = "none"; });
+    document.getElementById("end").style.display = "block";
+    clearInterval(iv);
+  }
+}
+document.getElementById("copy").addEventListener("click", function(){
+  var btn = this;
+  function ok(){ btn.textContent = "¡Copiado! ✓"; setTimeout(function(){ btn.textContent = "Copiar código"; }, 2000); }
+  try {
+    navigator.clipboard.writeText("3HRS").then(ok, function(){ btn.textContent = "Escribe: 3HRS"; });
+  } catch (e) { btn.textContent = "Escribe: 3HRS"; }
+});
+var iv = setInterval(tick, 1000);
+tick();
+</script>
+</body>
+</html>
